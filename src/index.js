@@ -26,31 +26,40 @@ function getValidMoves(square) {
     return validMoves;
 }
 
-/**
- * Refer to: https://oliviagallucci.com/graph-algorithm-basics-bfs-and-dfs/#1.-shortest-path-in-unweighted-graphs
- * @param {*} source
- * @param {*} dest
- * @returns
- */
-
 function knightMoves(source, dest) {
     const queue = [source];
-    const visited = new Set([source]);
+    const visited = new Set([`${source[0]},${source[1]}`]);
+    const parent = new Map();
+    parent.set(source, null);
+
+    const arrayEqual = (arr1, arr2) => {
+        return (
+            arr1.length === arr2.length &&
+            arr1.every((val, index) => val === arr2[index])
+        );
+    };
 
     while (queue.length > 0) {
-        const square = queue.shift();
+        let square = queue.shift();
+        if (arrayEqual(square, dest)) {
+            const path = [];
+            while (square !== null) {
+                path.push(square);
+                square = parent.get(square);
+            }
+
+            return path.toReversed();
+        }
+
         for (const neighbor of getValidMoves(square)) {
-            if (visited.has(neighbor)) continue;
+            if (visited.has(`${neighbor[0]},${neighbor[1]}`)) continue;
             queue.push(neighbor);
-            visited.add(neighbor);
+            visited.add(`${neighbor[0]},${neighbor[1]}`);
+            parent.set(neighbor, square);
         }
     }
 
-    return [
-        [0, 0],
-        [1, 2],
-        [3, 3],
-    ];
+    return null;
 }
 
 export default knightMoves;

@@ -60,38 +60,56 @@ describe("getValidMoves", () => {
     });
 });
 
-describe.skip("knightMoves", () => {
-    test("returns [[0,0],[2,1],[3,3]] or [[0,0],[1,2],[3,3]] for [0,0],[3,3]", () => {
-        const valid = [
-            [
-                [0, 0],
-                [2, 1],
-                [3, 3],
-            ],
-            [
-                [0, 0],
-                [1, 2],
-                [3, 3],
-            ],
-        ];
+const deltas = [
+    [2, 1],
+    [1, 2],
+    [-1, 2],
+    [-2, 1],
+    [-2, -1],
+    [-1, -2],
+    [1, -2],
+    [2, -1],
+];
 
-        expect(knightMoves([0, 0], [3, 3])).toBeOneOfArrays(valid);
+const isValidKnightPath = (path, source, dest) => {
+    if (path[0].toString() !== source.toString()) return false;
+    if (path[path.length - 1].toString() !== dest.toString()) return false;
+
+    for (let i = 0; i < path.length - 1; i++) {
+        const [x1, y1] = path[i];
+        const [x2, y2] = path[i + 1];
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const isLegalMove = deltas.some(
+            ([ddx, ddy]) => ddx === dx && ddy === dy,
+        );
+        if (!isLegalMove) return false;
+    }
+
+    return true;
+};
+
+describe("knightMoves - path validity", () => {
+    test("start equals destination returns single-square path", () => {
+        const path = knightMoves([0, 0], [0, 0]);
+        expect(path).toEqual([[0, 0]]);
     });
 
-    test("returns [[3,3],[2,1],[0,0]] or [[3,3],[1,2],[0,0]] for [3,3],[0,0]", () => {
-        const valid = [
-            [
-                [3, 3],
-                [2, 1],
-                [0, 0],
-            ],
-            [
-                [3, 3],
-                [1, 2],
-                [0, 0],
-            ],
-        ];
+    test("[0,0] to [7,7] takes exactly 6 moves (7 squares)", () => {
+        const path = knightMoves([0, 0], [7, 7]);
+        expect(path).toHaveLength(7);
+        expect(isValidKnightPath(path, [0, 0], [7, 7])).toBe(true);
+    });
 
-        expect(knightMoves[(3, 3)], [0, 0]).toBeOneOfArrays(valid);
+    test("[7,7] to [0,0] also takes exactly 6 moves", () => {
+        const path = knightMoves([7, 7], [0, 0]);
+        expect(path).toHaveLength(7);
+        expect(isValidKnightPath(path, [7, 7], [0, 0])).toBe(true);
+    });
+
+    test("path length is symmetric regardless of direction", () => {
+        const forward = knightMoves([1, 0], [6, 7]);
+        const backward = knightMoves([6, 7], [1, 0]);
+        expect(forward.length).toBe(backward.length);
     });
 });
